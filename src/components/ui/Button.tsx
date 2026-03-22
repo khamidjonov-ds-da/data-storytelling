@@ -4,9 +4,10 @@ import { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 
 interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+  style?: React.CSSProperties;
   children: ReactNode;
   disabled?: boolean;
   onClick?: () => void;
@@ -17,32 +18,39 @@ export function Button({
   className = '',
   variant = 'primary',
   size = 'md',
+  style,
   children,
   disabled,
   onClick,
   type = 'button',
 }: ButtonProps) {
-  const baseStyles =
-    'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
-
-  const variants = {
-    primary: 'bg-gray-900 text-white hover:bg-gray-800 focus:ring-gray-500',
-    secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-400',
-    ghost: 'bg-transparent text-gray-600 hover:bg-gray-100 focus:ring-gray-300',
+  const sizeMap = {
+    sm: { padding: '6px 14px', fontSize: 'var(--text-sm)' },
+    md: { padding: '10px 20px', fontSize: 'var(--text-base)' },
+    lg: { padding: '13px 28px', fontSize: 'var(--text-lg)' },
   };
 
-  const sizes = {
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-6 py-3 text-base',
+  const cssClass =
+    variant === 'primary'     ? 'btn-primary' :
+    variant === 'ghost'       ? 'btn-ghost'   :
+    variant === 'destructive' ? 'btn-primary'  : // destructive uses danger colour via style
+    'btn-ghost';
+
+  const extraStyle: React.CSSProperties = {
+    ...sizeMap[size],
+    ...(variant === 'destructive' ? { background: 'var(--danger)' } : {}),
+    opacity: disabled ? 0.5 : 1,
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    ...style,
   };
 
   return (
     <motion.button
       type={type}
-      whileHover={{ scale: disabled ? 1 : 1.02 }}
-      whileTap={{ scale: disabled ? 1 : 0.98 }}
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      whileHover={disabled ? {} : { translateY: -1 }}
+      whileTap={disabled ? {} : { scale: 0.97 }}
+      className={`${cssClass} ${className}`}
+      style={extraStyle}
       disabled={disabled}
       onClick={onClick}
     >

@@ -10,7 +10,9 @@ import { buildNarrative } from '@/lib/eda/narrative-builder';
 import { useDataStore } from '@/store/data-store';
 import { useAnalysisStore } from '@/store/analysis-store';
 import { useStoryStore } from '@/store/story-store';
-import { Button } from '@/components/ui/Button';
+import { useAIStore } from '@/store/ai-store';
+import { useAIInsights } from '@/hooks/useAIInsights';
+import { useAINarrative } from '@/hooks/useAINarrative';
 
 interface SampleDataButtonProps {
   onComplete: () => void;
@@ -22,10 +24,13 @@ export function SampleDataButton({ onComplete }: SampleDataButtonProps) {
   const { setRawData, setNormalizedData, setColumnSchemas } = useDataStore();
   const { setEdaResults, setAnalyzing } = useAnalysisStore();
   const { setNarrative } = useStoryStore();
+  const { reset: resetAI } = useAIStore();
+  const { generate: generateInsights } = useAIInsights();
+  const { generate: generateNarrative } = useAINarrative();
 
   const loadSampleData = useCallback(async () => {
     setIsLoading(true);
-
+    resetAI();
     await new Promise((r) => setTimeout(r, 100));
 
     const columns = Object.keys(SAMPLE_DATA[0]);
@@ -44,44 +49,63 @@ export function SampleDataButton({ onComplete }: SampleDataButtonProps) {
     const narrative = buildNarrative(edaResults);
     setNarrative(narrative);
 
+    // Fire AI generation in the background
+    generateInsights('ecommerce-sample.json');
+    generateNarrative();
     setIsLoading(false);
     onComplete();
-  }, [setRawData, setNormalizedData, setColumnSchemas, setEdaResults, setAnalyzing, setNarrative, onComplete]);
+  }, [setRawData, setNormalizedData, setColumnSchemas, setEdaResults, setAnalyzing, setNarrative, resetAI, generateInsights, generateNarrative, onComplete]);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ delay: 0.3 }}
-      className="text-center"
+      transition={{ delay: 0.2 }}
+      style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-3)' }}
     >
-      <p className="text-gray-500 text-sm mb-3">or try with sample data</p>
-      <Button
-        variant="secondary"
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+        <div style={{ height: 1, width: 48, background: 'var(--border)' }} />
+        <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 500 }}>
+          or
+        </span>
+        <div style={{ height: 1, width: 48, background: 'var(--border)' }} />
+      </div>
+
+      <button
+        className="btn-ghost"
         onClick={loadSampleData}
         disabled={isLoading}
-        className="gap-2"
+        style={{ opacity: isLoading ? 0.7 : 1 }}
       >
         {isLoading ? (
           <>
-            <span className="w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin" />
-            Loading...
+            <span
+              style={{
+                width: 14,
+                height: 14,
+                border: '2px solid var(--border-strong)',
+                borderTopColor: 'var(--accent)',
+                borderRadius: '50%',
+                display: 'inline-block',
+                animation: 'spin 0.8s linear infinite',
+              }}
+            />
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+            Loading sample…
           </>
         ) : (
           <>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7c-2 0-3 1-3 3z"
-              />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6M12 9v6" />
+            <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
             </svg>
-            Load E-commerce Sample
+            Explore e-commerce sample dataset
           </>
         )}
-      </Button>
+      </button>
     </motion.div>
   );
 }

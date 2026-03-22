@@ -1,50 +1,382 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DESIGN SYSTEM — CSS Custom Properties
+   ============================================================ */
+
 :root {
-  --background: #fafafa;
-  --foreground: #171717;
+  /* Backgrounds */
+  --bg-base:        #0a0a0f;
+  --bg-surface:     #12121a;
+  --bg-elevated:    #1a1a26;
+
+  /* Glass */
+  --glass-bg:       rgba(255, 255, 255, 0.05);
+  --glass-border:   rgba(255, 255, 255, 0.10);
+  --glass-hover:    rgba(255, 255, 255, 0.08);
+
+  /* Accent */
+  --accent:         #7c6fff;
+  --accent-glow:    rgba(124, 111, 255, 0.20);
+  --accent-hover:   #9d8fff;
+
+  /* Text */
+  --text-primary:   #f0f0f5;
+  --text-secondary: #9090a8;
+  --text-muted:     #55556a;
+
+  /* Semantic */
+  --success:        #3ecf8e;
+  --warning:        #f5a623;
+  --danger:         #f06060;
+  --info:           #5ba4f5;
+
+  /* Borders */
+  --border:         rgba(255, 255, 255, 0.08);
+  --border-strong:  rgba(255, 255, 255, 0.14);
+
+  /* Shadows */
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md:      0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow:    0 0 24px rgba(124, 111, 255, 0.15);
+
+  /* Typography scale */
+  --text-xs:   11px;
+  --text-sm:   13px;
+  --text-base: 15px;
+  --text-lg:   18px;
+  --text-xl:   24px;
+  --text-2xl:  36px;
+  --text-3xl:  52px;
+
+  /* Spacing (8px base grid) */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Container widths */
+  --container-sm:  640px;
+  --container-md:  960px;
+  --container-lg:  1200px;
+
+  /* Border radius */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast:   0.15s ease;
+  --transition-base:   0.25s ease;
+  --transition-slow:   0.5s ease;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ── Light mode overrides ─────────────────────────────────── */
+[data-theme="light"] {
+  --bg-base:        #f4f4f8;
+  --bg-surface:     #ffffff;
+  --bg-elevated:    #ebebf2;
+  --glass-bg:       rgba(255, 255, 255, 0.55);
+  --glass-border:   rgba(0, 0, 0, 0.08);
+  --glass-hover:    rgba(255, 255, 255, 0.75);
+  --text-primary:   #0f0f1a;
+  --text-secondary: #55556a;
+  --text-muted:     #9090a8;
+  --border:         rgba(0, 0, 0, 0.07);
+  --border-strong:  rgba(0, 0, 0, 0.13);
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md:      0 8px 32px rgba(0, 0, 0, 0.12);
 }
 
-/* Smooth scrolling */
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
 html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar */
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-inter, 'Inter', system-ui, sans-serif);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--bg-surface);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 4px;
+  background: var(--border-strong);
+  border-radius: var(--radius-full);
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1a1;
+  background: var(--text-muted);
 }
 
-/* Focus styles */
+/* ── Focus & selection ─────────────────────────────────────── */
 *:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-
-/* Selection */
 ::selection {
-  background: #dbeafe;
-  color: #1e3a8a;
+  background: var(--accent-glow);
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   UTILITY CLASSES — use these for design-system patterns
+   ============================================================ */
+
+/* Glass surface — floating/overlay elements only */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.glass:hover {
+  background: var(--glass-hover);
+  border-color: var(--border-strong);
+}
+
+/* Glass with featured accent glow */
+.glass-featured {
+  background: var(--glass-bg);
+  border: 1px solid rgba(124, 111, 255, 0.25);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md), var(--shadow-glow);
+}
+
+/* Standard card surface */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* Primary button */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Ghost button */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-ghost:hover {
+  background: var(--bg-elevated);
+}
+
+/* Icon-only circular button */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  flex-shrink: 0;
+}
+.btn-icon:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* Text input */
+.input {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  font-size: var(--text-base);
+  font-family: inherit;
+  width: 100%;
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  outline: none;
+}
+.input::placeholder {
+  color: var(--text-muted);
+}
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Badge / tag */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge-success { background: rgba(62, 207, 142, 0.12); color: var(--success); }
+.badge-warning { background: rgba(245, 166, 35, 0.12); color: var(--warning); }
+.badge-danger  { background: rgba(240, 96, 96, 0.12);  color: var(--danger);  }
+.badge-info    { background: rgba(91, 164, 245, 0.12); color: var(--info);    }
+.badge-accent  { background: var(--accent-glow);       color: var(--accent);  }
+
+/* ============================================================
+   SCROLLYTELLING PANELS
+   ============================================================ */
+
+.story-panel {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.story-panel-base    { background: var(--bg-base); }
+.story-panel-surface { background: var(--bg-surface); }
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   SHIMMER — used by AI loading skeletons
+   ============================================================ */
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    rgba(124, 111, 255, 0.08) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* ============================================================
+   RESPONSIVE — STORY LAYOUT BREAKPOINTS
+   ============================================================ */
+
+/* Mobile: stack scrollytelling panels vertically */
+@media (max-width: 767px) {
+  .story-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .story-viz-col {
+    position: relative !important;
+    height: auto !important;
+    top: auto !important;
+  }
+
+  .story-panel {
+    min-height: 60vh !important;
+    padding: var(--space-8) var(--space-4) !important;
+  }
+}
+
+/* Tablet+: sticky visualization panel */
+@media (min-width: 768px) {
+  .story-viz-col {
+    position: sticky;
+    top: 96px;
+    height: calc(100vh - 96px);
+  }
+}
+
+/* ============================================================
+   PRINT STYLES (PDF export via window.print)
+   ============================================================ */
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print { display: none !important; }
+  .story-panel { page-break-inside: avoid; }
 }

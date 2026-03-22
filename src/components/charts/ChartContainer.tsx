@@ -7,20 +7,34 @@ interface ChartContainerProps {
   title?: string;
   children: ReactNode;
   className?: string;
+  featured?: boolean;
 }
 
-export function ChartContainer({ title, children, className = '' }: ChartContainerProps) {
+export function ChartContainer({ title, children, className = '', featured = false }: ChartContainerProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className={`bg-white rounded-xl p-6 ${className}`}
+      className={featured ? 'glass-featured' : 'card'}
+      style={{ padding: 'var(--space-6)' }}
     >
       {title && (
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">{title}</h3>
+        <h3
+          style={{
+            fontSize: 'var(--text-sm)',
+            fontWeight: 500,
+            color: 'var(--text-secondary)',
+            marginBottom: 'var(--space-4)',
+            letterSpacing: '-0.01em',
+          }}
+        >
+          {title}
+        </h3>
       )}
-      <div className="w-full h-full min-h-[300px]">{children}</div>
+      <div className={className} style={{ width: '100%', minHeight: 280 }}>
+        {children}
+      </div>
     </motion.div>
   );
 }

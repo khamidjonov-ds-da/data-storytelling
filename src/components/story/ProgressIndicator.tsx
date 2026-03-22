@@ -12,7 +12,20 @@ export function ProgressIndicator({ sections, activeSection }: ProgressIndicator
   const activeIndex = sections.findIndex((s) => s.id === activeSection);
 
   return (
-    <div className="fixed left-6 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-center gap-2">
+    <div
+      className="no-print"
+      style={{
+        position: 'fixed',
+        left: 'var(--space-4)',
+        top: '50%',
+        transform: 'translateY(-50%)',
+        zIndex: 40,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 'var(--space-2)',
+      }}
+    >
       {sections.map((section, index) => {
         const isActive = section.id === activeSection;
         const isPast = index < activeIndex;
@@ -20,24 +33,51 @@ export function ProgressIndicator({ sections, activeSection }: ProgressIndicator
         return (
           <button
             key={section.id}
-            onClick={() => {
-              document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' });
+            onClick={() =>
+              document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' })
+            }
+            style={{
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'center',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: 4,
             }}
-            className="group relative flex items-center"
             aria-label={`Go to ${section.title}`}
           >
             <motion.div
               animate={{
-                scale: isActive ? 1.3 : 1,
-                backgroundColor: isActive ? '#1f2937' : isPast ? '#6b7280' : '#d1d5db',
+                width: isActive ? 20 : 6,
+                height: 6,
+                backgroundColor: isActive
+                  ? 'var(--accent)'
+                  : isPast
+                  ? 'var(--text-muted)'
+                  : 'var(--border-strong)',
+                borderRadius: 9999,
               }}
-              className="w-2.5 h-2.5 rounded-full"
               transition={{ duration: 0.2 }}
             />
+
+            {/* Tooltip on hover */}
             <motion.span
-              initial={{ opacity: 0, x: -10 }}
+              initial={{ opacity: 0, x: -8 }}
               whileHover={{ opacity: 1, x: 0 }}
-              className="absolute left-6 text-xs text-gray-600 whitespace-nowrap bg-white px-2 py-1 rounded shadow-sm border border-gray-100"
+              style={{
+                position: 'absolute',
+                left: 32,
+                fontSize: 'var(--text-xs)',
+                color: 'var(--text-secondary)',
+                whiteSpace: 'nowrap',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius-sm)',
+                padding: '3px 8px',
+                pointerEvents: 'none',
+                boxShadow: 'var(--shadow-sm)',
+              }}
             >
               {section.title}
             </motion.span>

@@ -111,7 +111,7 @@ export type InsightType =
   | 'dominant_category'
   | 'imbalance';
 
-export type ChartType = 'histogram' | 'bar' | 'line' | 'scatter' | 'heatmap' | 'pie';
+export type ChartType = 'histogram' | 'bar' | 'line' | 'scatter' | 'heatmap' | 'pie' | 'box' | 'timeline';
 
 export interface Insight {
   id: string;

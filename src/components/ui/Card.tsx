@@ -5,17 +5,30 @@ import { motion } from 'framer-motion';
 
 interface CardProps {
   className?: string;
+  style?: React.CSSProperties;
   children: ReactNode;
   hover?: boolean;
+  glass?: boolean;
+  featured?: boolean;
 }
 
-export function Card({ className = '', hover = false, children }: CardProps) {
+export function Card({
+  className = '',
+  style,
+  hover = false,
+  glass = false,
+  featured = false,
+  children,
+}: CardProps) {
+  const cssClass = featured ? 'glass-featured' : glass ? 'glass' : 'card';
+
   if (hover) {
     return (
       <motion.div
-        whileHover={{ y: -2, boxShadow: '0 10px 40px -10px rgba(0,0,0,0.1)' }}
+        whileHover={{ y: -2, boxShadow: 'var(--shadow-md)' }}
         transition={{ duration: 0.2 }}
-        className={`bg-white rounded-xl shadow-sm border border-gray-100 ${className}`}
+        className={`${cssClass} ${className}`}
+        style={style}
       >
         {children}
       </motion.div>
@@ -23,7 +36,7 @@ export function Card({ className = '', hover = false, children }: CardProps) {
   }
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-100 ${className}`}>
+    <div className={`${cssClass} ${className}`} style={style}>
       {children}
     </div>
   );
